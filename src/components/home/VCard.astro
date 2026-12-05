@@ -23,12 +23,13 @@ const t = useTranslations(lang);
 
   <hr class="vcard__divider" />
 
-  <VCardContacts lang={lang} />
-
-  <!-- На планшете соцсети и ссылки встают в одну строку, поэтому у них общая обёртка -->
-  <div class="vcard__bottom">
-    <VCardSocials lang={lang} />
-    <VCardLinks lang={lang} />
+  <!-- Группы-списки: на планшете раскладываются в колонки, поэтому у них общая обёртка -->
+  <div class="vcard__groups">
+    <VCardContacts lang={lang} />
+    <VCardLinks lang={lang} group="work" labelKey="vcard.workLabel" />
+    <VCardLinks lang={lang} group="social" labelKey="vcard.socialLabel">
+      <VCardSocials lang={lang} />
+    </VCardLinks>
   </div>
 
   <footer class="vcard__legal">

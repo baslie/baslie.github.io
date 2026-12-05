@@ -12,23 +12,18 @@ const { lang } = Astro.props;
 const t = useTranslations(lang);
 ---
 
-<section class="vcard__section">
-  <p class="vcard__label">{t('vcard.socialLabel')}</p>
-
-  <ul class="vcard__socials">
-    {vcardSocials.map(social => (
-      <li>
-        <a
-          class="social-dot"
-          href={social.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={t(social.labelKey)}
-          title={t(social.labelKey)}
-        >
-          <Icon name={social.icon} size={17} class={`icon-${social.type}`} />
-        </a>
-      </li>
-    ))}
-  </ul>
-</section>
+<!-- Последняя строка группы «Соцсети и блоги»: профили, которым хватает иконки -->
+<li class="vcard-row vcard-socials">
+  {vcardSocials.map(social => (
+    <a
+      class="social-dot"
+      href={social.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={t(social.labelKey)}
+      title={t(social.labelKey)}
+    >
+      <Icon name={social.icon} size={16} class={`icon-${social.type}`} />
+    </a>
+  ))}
+</li>

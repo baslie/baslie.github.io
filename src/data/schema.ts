@@ -31,9 +31,10 @@ export function plainText(html: string): string {
 export const isoDate = (d: string) => `${d}T00:00:00+07:00`;
 
 // Профили берём из визитки: что видно на главной, то и связываем с сущностью.
-// MAX не берём: ссылка-приглашение, а не публичный профиль.
+// MAX не берём: ссылка-приглашение, а не публичный профиль (он среди контактов).
 const sameAs = [
-  ...vcardSocials.filter((s) => s.type !== 'max').map((s) => s.href),
+  ...vcardLinks.filter((l) => l.type === 'github').map((l) => l.href),
+  ...vcardSocials.map((s) => s.href),
   'https://t.me/roman_purtow',
   ...vcardLinks.filter((l) => l.type === 'portfolio').map((l) => l.href),
 ];

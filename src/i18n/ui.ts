@@ -28,12 +28,8 @@ export const ui = {
     'profile.joke': 'Берусь за\u00A0всё, за\u00A0что берусь.',
 
     'vcard.contactsLabel': 'СВЯЗАТЬСЯ',
-    'vcard.socialLabel': 'СОЦСЕТИ',
-    'vcard.moreLabel': 'ЕЩЁ',
-    'link.portfolio': 'Портфолио на\u00A0Тильде',
-    'link.resume': 'Резюме',
-    'link.progulka': 'Томская Прогулка',
-    'link.blog': 'Пурточка вещает',
+    'vcard.workLabel': 'РАБОТЫ',
+    'vcard.socialLabel': 'СОЦСЕТИ И\u00A0БЛОГИ',
 
     'feed.subtitle': '{n} о\u00A0том, что я\u00A0когда-либо делал. Так-то кейсов, конечно, больше 🙂',
     'feed.materials.one': 'материал',
@@ -105,12 +101,8 @@ export const ui = {
     'profile.joke': 'I deliver on\u00A0everything I\u00A0commit to.',
 
     'vcard.contactsLabel': 'GET IN TOUCH',
-    'vcard.socialLabel': 'SOCIAL',
-    'vcard.moreLabel': 'MORE',
-    'link.portfolio': 'Portfolio on\u00A0Tilda',
-    'link.resume': 'Resume',
-    'link.progulka': 'Tomsk Walk',
-    'link.blog': 'Purtochka Speaks',
+    'vcard.workLabel': 'WORK',
+    'vcard.socialLabel': 'SOCIAL & BLOGS',
 
     'feed.subtitle': '{n} about things I’ve ever done. There are more cases, of course 🙂',
     'feed.materials.one': 'material',
