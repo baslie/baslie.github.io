@@ -1,0 +1,39 @@
+---
+import Icon from '../Icon.astro';
+import { vcardContacts } from '../../data/vcard';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section class="vcard__section">
+  <p class="vcard__label">{t('vcard.contactsLabel')}</p>
+
+  <!-- Подписи «Почта/Телефон» нет: канал узнаётся по иконке и самому значению -->
+  <ul class="vcard-list">
+    {vcardContacts.map(contact => (
+      <li class="vcard-row">
+        <a class="vcard-row__main" href={contact.href} target="_blank" rel="noopener noreferrer">
+          <Icon name={contact.icon} size={18} class={`icon-${contact.type}`} />
+          <span class="vcard-row__text">
+            <span class="vcard-row__title">{t(contact.valueKey)}</span>
+          </span>
+        </a>
+        <button
+          type="button"
+          class="vcard-row__trail vcard-row__copy"
+          data-copy={contact.copy}
+          aria-label={`${t('copy.label')}: ${t(contact.labelKey)}`}
+        >
+          <Icon name="copy" size={16} />
+        </button>
+      </li>
+    ))}
+  </ul>
+</section>

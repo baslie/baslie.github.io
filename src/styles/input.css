@@ -1,0 +1,1500 @@
+/*
+ * Table of Contents
+ * -----------------
+ *  1. Design Tokens (:root + .dark)
+ *  2. Background Video
+ *  3. Overlay
+ *  4. Icon Colors
+ *  5. Profile Image (фото в визитке + пасхалка)
+ *  6. Corner Nav
+ *  7. Lenis
+ *  8. Mobile + Tablet Styles
+ *  9. Copy Tooltip
+ * 10. Performance (Mobile)
+ * 11. Articles Grid
+ * 12. Article Content
+ * 13. Footer
+ * 14. Icon
+ * 15. Home Layout (визитка + лента)
+ * 16. VCard (колонка-визитка)
+ * 17. Feed (лента «Кейсы и статьи»)
+ */
+
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+    --breakpoint-lg: 75rem;  /* 1200px */
+    --font-sans: system-ui, -apple-system, sans-serif;
+}
+
+/* Мост в Tailwind: именно inline, иначе утилита получит значение на этапе
+   сборки и перестанет переключаться вместе с темой. */
+@theme inline {
+    --color-card: var(--surface-card);
+    --color-raised: var(--surface-raised);
+    --color-muted: var(--surface-muted);
+    --color-fg: var(--text-primary);
+    --color-fg-muted: var(--text-secondary);
+    --color-fg-subtle: var(--text-subtle);
+    --color-on-media: var(--text-on-media);
+    --color-brand: var(--brand);
+    --color-line: var(--border-subtle);
+    --radius-card: var(--radius);
+    --shadow-card: var(--shadow-1);
+}
+
+/* ========================================
+   Design Tokens
+   ======================================== */
+:root {
+    /* ========================================================
+       Семантические токены: компонент ссылается на имя, а тему
+       переключает значение — тёмные значения в блоке .dark.
+       ======================================================== */
+
+    /* Поверхности */
+    --surface-page: #111111;
+    --surface-card: #ffffff;
+    --surface-card-hover: #ffffff;
+    --surface-raised: #ffffff;
+    --surface-raised-hover: #F4F4F4;
+    --surface-muted: #F4F4F4;
+    --surface-inset: #F4F4F4;
+    /* Группа-список в визитке и её строки под курсором */
+    --surface-group: #F4F4F4;
+    --surface-group-hover: #ECECEC;
+    --surface-group-active: #E0E0E0;
+
+    /* Границы */
+    --border-subtle: #E3E3E3;
+    --border-strong: #D4D4D4;
+    --border-group: rgba(0, 0, 0, 0.06);
+    /* Волосяная обводка: в светлой прозрачна, в тёмной держит форму карточки,
+       где тень не работает. Одно правило CSS на обе темы. */
+    --ring-hairline: transparent;
+
+    /* Текст */
+    --text-primary: #111827;
+    --text-secondary: #6B7280;
+    --text-subtle: #9B9B9B;        /* ТОЛЬКО декор: 2.78:1 на белом — не для текста */
+    --text-on-media: #F9FAFB;
+    --text-inverse: #ffffff;
+
+    /* Бренд и ссылки */
+    --brand: rgb(var(--color-brand-rgb));
+    --brand-hover: #d9451f;
+    /* Оранжевый для текста: сам --brand даёт 3.41:1 на карточке — мало для 15px */
+    --brand-link: #C2410C;    /* 5.18:1 на белом */
+    --link: #2563EB;          /* было #3B82F6 — 3.68:1 на белом */
+    --link-hover: #1D4ED8;
+
+    /* Тени, фон, оверлей */
+    --shadow-1: 0 4px 30px rgba(0, 0, 0, 0.1);
+    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.15);
+    --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.08);
+    --overlay: rgba(0, 0, 0, 0.3);   /* как было до редизайна */
+    --bg-media: none;                /* на десктопе кадр несёт <video> */
+    --text-shadow-media: 0 1px 3px rgba(0, 0, 0, 0.35);
+
+    /* Nav */
+    --nav-surface: #ffffff;
+
+    /* Цвета */
+    --color-bg: #222222;
+    --color-text: var(--text-primary);
+    --color-text-light: var(--text-on-media);
+    --color-text-muted: var(--text-secondary);
+    --color-footer: rgba(255, 255, 255, 0.75);
+
+    /* Accent цвет (золотой) */
+    --color-link: var(--link);
+
+    /* Фирменный оранжевый (логотип, кнопки) */
+    --color-brand-rgb: 246, 82, 46;
+    --color-brand: rgb(var(--color-brand-rgb));
+    --color-brand-hover: var(--brand-hover);
+
+    /* Цвета иконок - брендовые цвета */
+    --icon-portfolio: #F59E0B;
+    --icon-resume: #08b237;
+    --icon-phone: #6B7280;
+    --icon-mail: #EA580C;
+    --icon-telegram: #0088CC;
+    --icon-max: #863DD9;
+    --icon-threads: #000000;
+    --icon-instagram: #E4405F;
+    --icon-vk: #0077FF;
+    --icon-github: #333333;
+    --icon-blog: #0088CC;
+    --icon-progulka: #0D571B;
+
+    /* Article site-link (фирменный оранжевый) */
+    --article-link-bg: var(--color-brand);
+    --article-link-bg-hover: var(--color-brand-hover);
+    --article-link-color: #ffffff;
+
+    /* Article spacing */
+    --article-spacing-xs: 0.25rem;
+    --article-spacing-sm: 0.5rem;
+    --article-spacing-md: 1rem;
+    --article-spacing-lg: 1.25rem;
+    --article-spacing-xl: 1.5rem;
+    --article-spacing-2xl: 2rem;
+
+    /* Corner Nav */
+    --nav-size: 2.5rem;
+    --nav-gap: 0.5rem;
+    --nav-radius: 33%;
+    --nav-bg: var(--nav-surface);
+    --nav-bg-dark: #1e1e1e;
+    --nav-logo-bg: var(--color-brand);
+    --nav-logo-bg-hover: var(--color-brand-hover);
+    --nav-lang-hover: #fef6e7;
+    --nav-lang-hover-dark: #2e2714;
+    --nav-lang-active: #fdedc4;
+    --nav-lang-active-dark: #3d321a;
+    --nav-theme-hover: #eeeffd;
+    --nav-theme-hover-dark: #1e1e3a;
+    --nav-theme-active: #dddcfb;
+    --nav-theme-active-dark: #272747;
+
+    /* Размеры */
+    --radius: 1.5rem;
+    --shadow: var(--shadow-1);
+    --shadow-hover: var(--shadow-2);
+
+    /* Hover эффекты */
+    --hover-translate: -4px;
+
+    /* Анимации */
+    --transition-default: 0.3s ease;
+
+    /* Overlay */
+
+    /* Category badges - светлая тема */
+    --badge-article: #1D4ED8;      /* тинт-фон как в макете, читаемым делаем лейбл */
+    --badge-article-bg: rgba(59, 130, 246, 0.10);
+    --badge-case: #15803D;         /* было rgba(34,197,94,.7) — 1.70:1 на тинте */
+    --badge-case-bg: rgba(34, 197, 94, 0.10);
+
+    /* Фоны карточек */
+    --card-bg: var(--surface-card);
+
+    /* Фоны кнопок управления */
+}
+
+/* Тёмная тема */
+.dark {
+    /* Поверхности и тени */
+    --surface-page: #0A0A0A;
+    --surface-card: #1e1e1e;
+    --surface-card-hover: #282828;
+    --surface-raised: #1e1e1e;
+    --surface-raised-hover: #282828;
+    --surface-muted: #242424;
+    --surface-inset: #171717;
+    --surface-group: #262626;
+    --surface-group-hover: #2E2E2E;
+    --surface-group-active: #3A3A3A;
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-strong: rgba(255, 255, 255, 0.18);
+    --border-group: rgba(255, 255, 255, 0.07);
+    --nav-surface: #1e1e1e;
+    --shadow-1: 0 4px 30px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 12px 40px rgba(0, 0, 0, 0.4);
+    --shadow-chip: 0 1px 3px rgba(0, 0, 0, 0.4);
+    --text-shadow-media: 0 1px 3px rgba(0, 0, 0, 0.6);
+    --overlay: rgba(0, 0, 0, 0.5);
+
+    /* Плашки поднимаются на ступень: тень на #1e1e1e не читается,
+       форму держат светлота и волосяная обводка. */
+    --surface-raised: #2B2B2B;
+    --surface-raised-hover: #353535;
+    --ring-hairline: rgba(255, 255, 255, 0.07);
+
+    /* Текст и ссылки */
+    --text-primary: #F9FAFB;
+    --text-secondary: #A1A1AA;
+    --text-subtle: #8A8A8A;
+    --brand-link: #FB923C;    /* 7.37:1 на #1e1e1e */
+    --link: #7BAEFA;
+    --link-hover: #93C5FD;
+
+    /* Иконки сервисов: ярче, потому что #000 и #333 на тёмной карточке
+       дают контраст 1.00 и 1.32 — они просто не видны */
+    --icon-portfolio: #FCD34D;
+    --icon-resume: #34D399;
+    --icon-phone: #9CA3AF;
+    --icon-mail: #F97316;
+    --icon-telegram: #38BDF8;
+    --icon-max: #A05CED;
+    --icon-threads: #E5E7EB;
+    --icon-instagram: #F472B6;
+    --icon-vk: #60A5FA;
+    --icon-github: #E5E7EB;
+    --icon-blog: #38BDF8;
+    --icon-progulka: #4CAF50;
+
+    /* Category badges */
+    --badge-article: #93C5FD;
+    --badge-article-bg: rgba(59, 130, 246, 0.16);
+    --badge-case: #86EFAC;
+    --badge-case-bg: rgba(34, 197, 94, 0.16);
+
+    /* Article site-link - тёмная тема */
+    --article-link-bg: #3f3f46;
+    --article-link-bg-hover: #52525b;
+
+    /* Hover-обводки по категориям - тёмная тема */
+}
+
+/* ========================================
+   Background Video
+   ======================================== */
+/* Фон страницы виден, пока грузится видео, и сквозь его поля */
+body {
+    background: var(--surface-page);
+}
+
+#background-video {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    min-width: 100%;
+    min-height: 100%;
+    width: auto;
+    height: auto;
+    z-index: -2;
+    transform: translateX(-50%) translateY(-50%);
+    object-fit: cover;
+}
+
+/* ========================================
+   Overlay
+   ======================================== */
+/* Один слоёный фон на все случаи: скрим поверх статичного кадра поверх
+   фолбэк-цвета. Кадр и плотность скрима задаются токенами ниже. */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    /* Только скрим и статичный кадр. Фолбэк-цвет здесь ставить нельзя:
+       слой лежит над видео (z-index -2) и закрыл бы его наглухо. */
+    background:
+        linear-gradient(var(--overlay), var(--overlay)),
+        var(--bg-media);
+}
+
+/* Страница без фона: специфичность body[data-background] перебивает и базовое
+   правило, и мобильный блок, поэтому mobile-bg.jpg там тоже не грузится. */
+body[data-background="plain"] {
+    background: var(--surface-card);
+}
+
+body[data-background="plain"]::before {
+    display: none;
+}
+
+/* Движение дольше 5 секунд требует механизма паузы (WCAG 2.2.2):
+   вместо видео показываем его же постер. Блок стоит до мобильного,
+   чтобы на узких экранах победил мобильный кадр. */
+@media (prefers-reduced-motion: reduce) {
+    #background-video {
+        display: none;
+    }
+
+    :root {
+        --bg-media: url('/images/bg.webp') center center / cover no-repeat;
+    }
+}
+
+/* ========================================
+   Icon Colors
+   ======================================== */
+.icon-portfolio { color: var(--icon-portfolio); }
+.icon-resume { color: var(--icon-resume); }
+.icon-contacts { color: var(--color-link); }
+.icon-phone { color: var(--icon-phone); }
+.icon-mail { color: var(--icon-mail); }
+.icon-telegram { color: var(--icon-telegram); }
+.icon-max { color: var(--icon-max); }
+.icon-threads { color: var(--icon-threads); fill: currentColor; }
+.icon-instagram { color: var(--icon-instagram); }
+.icon-vk { color: var(--icon-vk); fill: currentColor; }
+.icon-github { color: var(--icon-github); }
+.icon-blog { color: var(--icon-blog); }
+.icon-progulka { color: var(--icon-progulka); }
+.icon-max { fill: currentColor; }
+
+/* В тёмной теме значение меняет сам токен — отдельных правил не нужно */
+
+/* ========================================
+   Profile Image (фото в визитке + пасхалка)
+   ======================================== */
+.profile-image-wrapper {
+    position: relative;
+}
+
+.profile-image {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    transition: opacity var(--transition-default);
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+.profile-image--hover {
+    opacity: 0;
+}
+
+.profile-image-wrapper:hover .profile-image--default {
+    opacity: 0;
+}
+
+.profile-image-wrapper:hover .profile-image--hover {
+    opacity: 1;
+}
+
+/* Ссылки внутри текста визитки — фирменным оранжевым, как и остальные акценты */
+.inline-link {
+    color: var(--brand-link);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
+}
+
+.inline-link:hover {
+    border-bottom-color: var(--brand-link);
+}
+
+/* ========================================
+   Corner Nav (Logo, Lang, Theme)
+   ======================================== */
+.corner-nav {
+    position: fixed;
+    top: var(--nav-gap);
+    right: var(--nav-gap);
+    z-index: 50;
+    display: flex;
+    gap: var(--nav-gap);
+}
+
+.corner-nav-item {
+    height: var(--nav-size);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--nav-bg);
+    border: none;
+    border-radius: var(--nav-radius);
+    box-shadow: var(--shadow);
+    cursor: default;
+    transition: background var(--transition-default);
+    color: var(--color-text);
+}
+
+.dark .corner-nav-item {
+    background: var(--nav-bg-dark);
+    color: var(--color-text-light);
+}
+
+/* Logo badge — оранжевый фон */
+.corner-nav-item.logo-badge {
+    background: var(--nav-logo-bg);
+    padding: 0.5rem;
+}
+.dark .corner-nav-item.logo-badge {
+    background: var(--nav-logo-bg);
+}
+.logo-badge svg {
+    height: 60%;
+    width: auto;
+}
+
+/* Логотип-ссылка на главную */
+a.corner-nav-item.logo-badge {
+    text-decoration: none;
+    cursor: pointer;
+}
+a.corner-nav-item.logo-badge:hover {
+    background: var(--nav-logo-bg-hover);
+}
+
+/* Интерактивные элементы */
+a.corner-nav-item,
+button.corner-nav-item {
+    cursor: pointer;
+}
+a.corner-nav-item > *,
+button.corner-nav-item > * {
+    transition: transform 0.2s ease;
+}
+
+/* Lang — золотой тинт */
+#lang-toggle:hover { background: var(--nav-lang-hover); }
+.dark #lang-toggle:hover { background: var(--nav-lang-hover-dark); }
+#lang-toggle:hover > span { transform: scale(1.05); }
+#lang-toggle:active { background: var(--nav-lang-active); }
+.dark #lang-toggle:active { background: var(--nav-lang-active-dark); }
+
+/* Theme toggle SVG — явный цвет без зависимости от каскада */
+#theme-toggle svg { color: var(--color-text); }
+.dark #theme-toggle svg { color: var(--color-text-light); }
+
+/* Луна в светлой теме, солнце в тёмной. Переключает CSS, а не JS:
+   inline-скрипт в <head> выполняется до появления кнопки в DOM. */
+.theme-icon--sun { display: none; }
+.dark .theme-icon--moon { display: none; }
+.dark .theme-icon--sun { display: block; }
+
+/* Theme — индиго тинт */
+#theme-toggle:hover { background: var(--nav-theme-hover); }
+.dark #theme-toggle:hover { background: var(--nav-theme-hover-dark); }
+#theme-toggle:hover > svg { transform: rotate(15deg); }
+#theme-toggle:active { background: var(--nav-theme-active); }
+.dark #theme-toggle:active { background: var(--nav-theme-active-dark); }
+
+/* ========================================
+   Lenis
+   ======================================== */
+html.lenis {
+    height: auto;
+}
+
+.lenis.lenis-smooth {
+    scroll-behavior: auto;
+}
+
+/* ========================================
+   Mobile + Tablet Styles
+   До lg-breakpoint (1200px) — вертикальный стек на главной
+   ======================================== */
+@media (max-width: 767px) {
+    .corner-nav {
+        --nav-size: 2rem;
+    }
+
+    .corner-nav-item:not(.logo-badge) svg {
+        width: 1rem;
+        height: 1rem;
+    }
+
+    .corner-nav-item:not(.logo-badge) span {
+        font-size: 0.625rem;
+    }
+}
+
+/* ========================================
+   Copy Tooltip
+   ======================================== */
+.copy-tooltip {
+    position: fixed;
+    z-index: 9999;
+    padding: 0.5rem 0.75rem;
+    background: var(--card-bg);
+    color: var(--color-text);
+    font-size: 0.75rem;
+    font-weight: 500;
+    border-radius: 0.5rem;
+    box-shadow: var(--shadow);
+    opacity: 0;
+    transform: translate(-50%, -100%) scale(0.8);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    white-space: nowrap;
+}
+
+.copy-tooltip--visible {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+}
+
+.copy-tooltip--hiding {
+    opacity: 0;
+    transform: translate(-50%, -100%) translateY(-5px);
+}
+
+.dark .copy-tooltip {
+    background: var(--surface-raised);
+}
+
+/* ========================================
+   Performance Optimizations (Mobile)
+   ======================================== */
+@media (max-width: 768px) {
+    /* Отключение видео для экономии трафика и GPU */
+    #background-video {
+        display: none;
+    }
+
+    /* Статичный кадр вместо видео. Сам слой рисует body::before,
+       здесь только подменяется токен. */
+    :root {
+        --bg-media: url('/images/mobile-bg.jpg') center center / cover no-repeat;
+    }
+
+    /* Мобильный кадр и так втрое темнее десктопного (0.034 против 0.104),
+       поэтому скрим поверх него не нужен — как и было раньше. */
+    :root {
+        --overlay: transparent;
+    }
+}
+
+/* ========================================
+   Articles Grid
+   ======================================== */
+/* Articles masonry grid */
+.articles-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .articles-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1rem;
+    }
+}
+
+@media (min-width: 1024px) {
+    .articles-grid {
+        grid-template-columns: repeat(3, 1fr);
+    }
+}
+
+@media (min-width: 1280px) {
+    .articles-grid {
+        gap: 1.25rem;
+    }
+}
+
+@media (min-width: 1536px) {
+    .articles-grid {
+        gap: 1.5rem;
+    }
+}
+
+/* С 1200px слева встаёт визитка 420px. Три колонки дали бы карточку в 200px
+   с обложкой высотой 113px, поэтому до 1536px лента идёт в две колонки,
+   а на 1920 возвращается к макетным 441px. */
+@media (min-width: 75rem) {
+    .articles-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1.5rem;
+    }
+}
+
+@media (min-width: 96rem) {
+    .articles-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+.article-card {
+    position: relative;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    cursor: pointer;
+    text-decoration: none;
+    display: block;
+    background: var(--card-bg);
+    transition: transform var(--transition-default), box-shadow var(--transition-default);
+}
+
+.article-card:hover {
+    background: var(--surface-card-hover);
+    transform: translateY(var(--hover-translate));
+    box-shadow: var(--shadow-2);
+}
+
+.article-card-image-wrapper {
+    position: relative;
+}
+
+.article-card-image-wrapper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to bottom, transparent 0%, rgba(0, 0, 0, 0.07) 100%);
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.article-card:hover .article-card-image-wrapper::after {
+    opacity: 0;
+}
+
+.article-card-image {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+}
+
+.article-card-body {
+    position: relative;
+    padding: 1.25rem;
+}
+
+.article-card-external {
+    position: absolute;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    width: 14px;
+    height: 14px;
+    color: var(--color-text-muted);
+    opacity: 0.5;
+}
+
+.dark .article-card-external {
+    color: rgba(255, 255, 255, 0.4);
+}
+
+.article-card-title {
+    font-weight: 600;
+    font-size: 1.0625rem;
+    color: var(--color-text);
+    margin-bottom: 0.5rem;
+}
+
+.dark .article-card-title {
+    color: var(--color-text-light);
+}
+
+.article-card-desc {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    margin-bottom: 0.75rem;
+    line-height: 1.5;
+}
+
+.dark .article-card-desc {
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.article-card-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    color: var(--color-text-muted);
+}
+
+.article-card-meta img {
+    width: 20px;
+    height: 20px;
+    border-radius: 4px;
+    align-self: center;
+}
+
+.dark .article-card-meta {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.article-badge {
+    border-radius: 9999px;
+    font-size: 0.6875rem;
+    font-weight: 500;
+    padding: 0.0625rem 0.5rem;
+    white-space: nowrap;
+}
+
+.badge-article {
+    background: var(--badge-article-bg);
+    color: var(--badge-article);
+}
+
+.badge-case {
+    background: var(--badge-case-bg);
+    color: var(--badge-case);
+}
+
+/* ========================================
+   Article Content
+   ======================================== */
+.article-header {
+    margin-bottom: var(--article-spacing-2xl);
+}
+
+.article-title {
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--color-text);
+    margin-bottom: var(--article-spacing-sm);
+}
+
+.dark .article-title {
+    color: var(--color-text-light);
+}
+
+.article-meta {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+}
+
+.dark .article-meta {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.article-body {
+    font-size: 1.0625rem;
+    line-height: 1.65;
+    color: var(--color-text);
+}
+
+.dark .article-body {
+    color: var(--color-text-light);
+}
+
+.article-body p {
+    margin-bottom: var(--article-spacing-md);
+}
+
+.article-body h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin-top: var(--article-spacing-2xl);
+    margin-bottom: var(--article-spacing-md);
+    color: var(--color-text);
+}
+
+.dark .article-body h2 {
+    color: var(--color-text-light);
+}
+
+.article-body h4 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin-top: var(--article-spacing-xl);
+    margin-bottom: var(--article-spacing-md);
+    color: var(--color-text);
+}
+
+.dark .article-body h4 {
+    color: var(--color-text-light);
+}
+
+.article-body a {
+    color: #52525b;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 0.2s ease;
+}
+
+.article-body a:hover {
+    color: #18181b;
+}
+
+.dark .article-body a {
+    color: #a1a1aa;
+}
+
+.dark .article-body a:hover {
+    color: #e4e4e7;
+}
+
+.article-body ul {
+    list-style: disc;
+    padding-left: 1.5rem;
+    margin: var(--article-spacing-lg) 0;
+}
+
+.article-body ul li {
+    margin-bottom: var(--article-spacing-xs);
+    line-height: 1.5;
+}
+
+.article-body ol {
+    list-style: none;
+    counter-reset: article-list;
+    padding-left: 0;
+    margin: var(--article-spacing-lg) 0;
+}
+
+.article-body ol li {
+    counter-increment: article-list;
+    padding-left: 2rem;
+    position: relative;
+    margin-bottom: var(--article-spacing-sm);
+}
+
+.article-body ol li::before {
+    content: counter(article-list) ".";
+    position: absolute;
+    left: 0;
+    font-weight: 700;
+    color: inherit;
+}
+
+.article-body blockquote {
+    border-left: 4px solid #a1a1aa;
+    padding: 1rem 1.25rem;
+    margin: var(--article-spacing-lg) 0;
+    background: rgba(161, 161, 170, 0.08);
+    border-radius: 0 0.5rem 0.5rem 0;
+    font-style: italic;
+    color: var(--color-text);
+}
+
+.dark .article-body blockquote {
+    background: rgba(161, 161, 170, 0.1);
+    color: var(--color-text-light);
+}
+
+.article-body blockquote p:last-child {
+    margin-bottom: 0;
+}
+
+.article-body img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+    margin: var(--article-spacing-lg) 0;
+}
+
+/* Превью длинного скриншота в стиле «окна браузера» (article.screenshotFramed) */
+.article-body .screenshot-browser {
+    margin: var(--article-spacing-lg) 0;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--card-bg);
+}
+
+.dark .article-body .screenshot-browser {
+    border-color: var(--border-subtle);
+}
+
+.article-body .screenshot-browser__bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    height: 36px;
+    padding: 0 14px;
+    background: #e8eaed;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.dark .article-body .screenshot-browser__bar {
+    background: #2a2a2e;
+    border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+.article-body .screenshot-browser__bar span {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+}
+
+.article-body .screenshot-browser__bar span:nth-child(1) { background: #ff5f57; }
+.article-body .screenshot-browser__bar span:nth-child(2) { background: #febc2e; }
+.article-body .screenshot-browser__bar span:nth-child(3) { background: #28c840; }
+
+.article-body .screenshot-browser__scroll {
+    display: block;
+    /* короткий скриншот — по высоте картинки (без пустот), длинный — упирается в потолок и прокручивается */
+    max-height: min(70vh, 30rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(120, 120, 128, 0.55) transparent;
+    cursor: default;
+    /* перетаскивание мышью по вертикали; на тач — нативный скролл */
+    touch-action: pan-y;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* курсор-«ручка» только когда есть что прокручивать (класс ставит JS) */
+.article-body .screenshot-browser__scroll.is-scrollable {
+    cursor: grab;
+}
+
+.article-body .screenshot-browser__scroll.is-grabbing {
+    cursor: grabbing;
+}
+
+.article-body .screenshot-browser__scroll::-webkit-scrollbar {
+    width: 8px;
+}
+
+.article-body .screenshot-browser__scroll::-webkit-scrollbar-track {
+    background: transparent;
+    margin: 4px 0;
+}
+
+.article-body .screenshot-browser__scroll::-webkit-scrollbar-thumb {
+    background: rgba(120, 120, 128, 0.55);
+    border-radius: 999px;
+}
+
+.article-body .screenshot-browser__scroll::-webkit-scrollbar-thumb:hover {
+    background: rgba(120, 120, 128, 0.8);
+}
+
+.article-body .screenshot-browser__scroll img {
+    width: 100%;
+    display: block;
+    margin: 0;
+    border-radius: 0;
+    -webkit-user-drag: none;
+    user-select: none;
+    pointer-events: none;
+}
+
+.article-body .img-caption {
+    font-size: 0.875rem;
+    color: var(--color-text-muted);
+    text-align: center;
+    margin-top: calc(-1 * var(--article-spacing-sm));
+    margin-bottom: var(--article-spacing-lg);
+}
+
+.dark .article-body .img-caption {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.article-body .video-embed {
+    position: relative;
+    padding-bottom: 56.25%;
+    height: 0;
+    overflow: hidden;
+    border-radius: var(--radius);
+    margin: var(--article-spacing-lg) 0;
+}
+
+.article-body .video-embed iframe {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    border-radius: var(--radius);
+}
+
+.article-body hr {
+    border: none;
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    margin: var(--article-spacing-2xl) 0;
+}
+
+.dark .article-body hr {
+    border-top-color: rgba(255, 255, 255, 0.1);
+}
+
+.article-body strong {
+    font-weight: 700;
+}
+
+.article-body a.article-site-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 1rem;
+    background: var(--article-link-bg);
+    color: var(--article-link-color);
+    border-radius: 9999px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.25s ease;
+}
+
+/* Ссылка стоит сразу после скриншота — отбиваем её от следующего блока текста */
+.article-body a.article-site-link:not(:last-child) {
+    margin-bottom: var(--article-spacing-lg);
+}
+
+.article-body a.article-site-link:hover {
+    background: var(--article-link-bg-hover);
+    color: var(--article-link-color);
+}
+
+.article-body a.article-site-link svg {
+    flex-shrink: 0;
+}
+
+.article-body > :last-child {
+    margin-bottom: 0;
+}
+
+.article-back--bottom {
+    margin-top: var(--article-spacing-xl);
+    margin-bottom: 0;
+}
+
+@media (max-width: 767px) {
+    .article-title {
+        font-size: 1.5rem;
+    }
+}
+
+/* ========================================
+   Footer
+   ======================================== */
+.site-footer {
+    color: var(--color-footer);
+}
+
+/* Отключение анимаций для пользователей с соответствующей настройкой */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* ========================================
+   Icon
+   ======================================== */
+/* Размер иконки задаёт обёртка, а не классы внутри SVG-строки:
+   одна и та же иконка ложится и на 15, и на 24 пикселя. */
+.icon {
+    display: inline-flex;
+    flex: none;
+    width: var(--icon-size, 1.25rem);
+    height: var(--icon-size, 1.25rem);
+}
+
+.icon svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Доступно скринридеру, не видно глазами */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ========================================
+   Home Layout (визитка + лента)
+   ======================================== */
+.home {
+    display: grid;
+    /* minmax(0,…) — иначе колонка растягивается под самое длинное
+       неразрывное название и страница едет вбок */
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+    /* Сверху место под фиксированный CornerNav */
+    padding: 3.5rem 1.25rem 2rem;
+}
+
+@media (min-width: 48rem) {
+    .home {
+        gap: 2rem;
+        padding: 3.5rem 2rem 4rem;
+    }
+}
+
+@media (min-width: 75rem) {
+    .home {
+        grid-template-columns: 420px minmax(0, 1fr);
+        gap: 0;
+        padding: 0;
+    }
+
+    /* Белую полосу во всю высоту страницы несёт растянутый грид-айтем,
+       а липнет внутренняя визитка — иначе одно исключает другое. */
+    .home__aside {
+        background: var(--surface-card);
+    }
+}
+
+/* ========================================
+   VCard (колонка-визитка)
+   ======================================== */
+.vcard {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding: 1.5rem 1.25rem;
+    background: var(--surface-card);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-1), inset 0 0 0 1px var(--ring-hairline);
+}
+
+.vcard__head {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.vcard__who {
+    display: flex;
+    flex-direction: column;
+    gap: 0.625rem;
+    min-width: 0;
+}
+
+.vcard__name {
+    font-size: 1.5rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--text-primary);
+}
+
+.vcard__about {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.vcard__joke {
+    font-size: 0.9375rem;
+    line-height: 1.55;
+    color: var(--text-secondary);
+}
+
+.vcard__divider {
+    /* flex: none — в колонке высота идёт по главной оси и схлопывается */
+    flex: none;
+    height: 1px;
+    border: none;
+    background: var(--border-subtle);
+}
+
+/* Размер растёт с шириной экрана: 120 → 140 → 165px */
+.vcard .profile-image-wrapper {
+    width: 7.5rem;
+    height: 7.5rem;
+    margin-bottom: 0;
+}
+
+.vcard__section {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+/* Подпись группы стоит на одной вертикали с иконками внутри карточки */
+.vcard__label {
+    padding-left: 0.875rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    color: var(--text-secondary);
+}
+
+/* Группы-списки: один столбец, на планшете — колонки (см. медиазапрос ниже) */
+.vcard__groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: inherit;
+}
+
+.vcard__legal {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    font-size: 0.75rem;
+    line-height: 1.5;
+    color: var(--text-secondary);
+}
+
+/* Группа — одна карточка со строками внутри, как в системных настройках.
+   Приглушённый фон отделяет её от визитки без тени — в обеих темах. */
+.vcard-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--surface-group);
+    border-radius: 1rem;
+    overflow: hidden;
+}
+
+.vcard-row {
+    position: relative;
+    display: flex;
+    align-items: center;
+    transition: background var(--transition-default);
+}
+
+.vcard-row:hover {
+    background: var(--surface-group-hover);
+}
+
+/* Разделитель начинается после иконки: отступ 14 + иконка 18 + зазор 14 */
+.vcard-row + .vcard-row::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: 2.875rem;
+    height: 1px;
+    background: var(--border-group);
+}
+
+.vcard-row__main {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 0.875rem;
+    min-width: 0;
+    min-height: 3.125rem;
+    padding: 0.625rem 0 0.625rem 0.875rem;
+    color: var(--text-primary);
+    text-decoration: none;
+}
+
+.vcard-row__text {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.vcard-row__title,
+.vcard-row__sub {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.vcard-row__title {
+    font-size: 0.9375rem;
+}
+
+.vcard-row__sub {
+    font-size: 0.8125rem;
+    color: var(--text-secondary);
+}
+
+/* Хвост строки — стрелка у ссылки или кнопка копирования у контакта.
+   Ширина общая, поэтому иконки справа стоят в одну вертикаль. */
+.vcard-row__trail {
+    display: flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-right: 0.25rem;
+    color: var(--text-subtle);
+    border-radius: 0.625rem;
+    transition: color var(--transition-default), background var(--transition-default), transform var(--transition-default);
+}
+
+.vcard-row__main:hover .vcard-row__trail {
+    color: var(--brand-link);
+    transform: translate(2px, -2px);
+}
+
+/* Копирование — рабочий элемент, а не декор: цвет с контрастом не ниже 3:1 */
+.vcard-row__copy {
+    padding: 0;
+    color: var(--text-secondary);
+    background: none;
+    border: none;
+    cursor: pointer;
+}
+
+.vcard-row__copy:hover {
+    color: var(--text-primary);
+    background: var(--surface-group-active);
+}
+
+/* Карточка обрезает всё по скруглению, поэтому рамка фокуса — внутрь */
+.vcard-row__main:focus-visible,
+.vcard-row__copy:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: -2px;
+}
+
+/* Планшет: визитка раскладывается вширь */
+@media (min-width: 48rem) and (max-width: 74.99rem) {
+    .vcard {
+        gap: 1.5rem;
+        padding: 2rem 1.75rem;
+    }
+
+    .vcard__head {
+        flex-direction: row;
+        align-items: center;
+        gap: 1.5rem;
+    }
+
+    .vcard .profile-image-wrapper {
+        width: 8.75rem;
+        height: 8.75rem;
+    }
+
+    /* Группы встают в колонки, когда каждой хватает ~17rem */
+    .vcard__groups {
+        grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr));
+    }
+}
+
+/* Десктоп: липкая колонка без скруглений — она и есть край страницы */
+@media (min-width: 75rem) {
+    .vcard {
+        position: sticky;
+        top: 0;
+        gap: 1.75rem;
+        padding: 3.5rem 2.5rem;
+        background: none;
+        border-radius: 0;
+        box-shadow: none;
+        max-height: 100svh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
+    }
+
+    .vcard::-webkit-scrollbar {
+        width: 0;
+        display: none;
+    }
+
+    .vcard .profile-image-wrapper {
+        width: 10.3125rem;
+        height: 10.3125rem;
+    }
+
+    .vcard__name {
+        font-size: 1.75rem;
+    }
+}
+
+/* ========================================
+   Feed (лента «Кейсы и статьи»)
+   ======================================== */
+.feed {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+}
+
+.feed__header {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+}
+
+/* Подпись и фильтры — одна строка под заголовком: плашка слева, пилюли справа */
+.feed__meta {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    width: 100%;
+}
+
+.feed__title {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-on-media);
+    text-shadow: var(--text-shadow-media);
+}
+
+/* Подпись лежит на белой плашке — на видеофоне так читается лучше всего */
+.feed__subtitle {
+    align-self: flex-start;
+    padding: 0.5rem 1rem;
+    font-size: 0.9375rem;
+    color: var(--text-secondary);
+    background: var(--surface-card);
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-chip), inset 0 0 0 1px var(--ring-hairline);
+}
+
+.feed-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.feed-filter {
+    padding: 0.5rem 1rem;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--text-primary);
+    background: var(--surface-raised);
+    border: none;
+    border-radius: 1.25rem;
+    box-shadow: var(--shadow-chip), inset 0 0 0 1px var(--ring-hairline);
+    cursor: pointer;
+    transition: background var(--transition-default), color var(--transition-default);
+}
+
+.feed-filter:hover {
+    background: var(--surface-raised-hover);
+}
+
+.feed-filter[aria-pressed="true"] {
+    color: var(--text-inverse);
+    background: var(--brand);
+}
+
+.feed-filter[aria-pressed="true"]:hover {
+    background: var(--brand-hover);
+}
+
+/* Авторский display: block у карточки перебивает UA-правило [hidden] */
+.article-card[hidden] {
+    display: none;
+}
+
+@media (min-width: 48rem) {
+    .feed {
+        gap: 1.5rem;
+    }
+
+    .feed__meta {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    /* Подпись сжимается и переносится, пилюли держат одну строку */
+    .feed__subtitle {
+        align-self: auto;
+        flex: 0 1 auto;
+        min-width: 0;
+    }
+
+    .feed__meta .feed-filters {
+        flex: none;
+        flex-wrap: nowrap;
+    }
+
+    .feed__title {
+        font-size: 1.75rem;
+    }
+}
+
+@media (min-width: 75rem) {
+    .feed {
+        gap: 1.75rem;
+        padding: 3.5rem clamp(1.5rem, 3.33vw, 4rem) 5.5rem;
+    }
+
+    .feed__title {
+        font-size: 2.125rem;
+    }
+}

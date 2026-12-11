@@ -1,0 +1,37 @@
+---
+import Icon from '../Icon.astro';
+import { vcardLinks, type VCardLink } from '../../data/vcard';
+import { useTranslations } from '../../i18n/utils';
+import type { Lang, TranslationKey } from '../../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  group: VCardLink['group'];
+  labelKey: TranslationKey;
+}
+
+const { lang, group, labelKey } = Astro.props;
+const t = useTranslations(lang);
+const links = vcardLinks.filter(link => link.group === group);
+---
+
+<section class="vcard__section">
+  <p class="vcard__label">{t(labelKey)}</p>
+
+  <ul class="vcard-list">
+    {links.map(link => (
+      <li class="vcard-row">
+        <a class="vcard-row__main" href={link.href} target="_blank" rel="noopener noreferrer">
+          <Icon name={link.icon} size={18} class={`icon-${link.type}`} />
+          <span class="vcard-row__text">
+            <span class="vcard-row__title">{t(link.labelKey)}</span>
+            <span class="vcard-row__sub">{t(link.hintKey)}</span>
+          </span>
+          <span class="vcard-row__trail" aria-hidden="true">
+            <Icon name="arrowUpRight" size={16} />
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

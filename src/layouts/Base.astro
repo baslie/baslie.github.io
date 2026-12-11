@@ -1,0 +1,140 @@
+---
+import '../styles/input.css';
+import { useTranslations, type AlternateLinks } from '../i18n/utils';
+import { htmlLang, ogLocale, type Lang } from '../i18n/ui';
+import { pageGraph } from '../data/schema';
+
+interface Props {
+  title: string;
+  description: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  ogImage?: string;
+  ogImageWidth?: number;
+  ogImageHeight?: number;
+  ogUrl?: string;
+  ogType?: string;
+  canonical?: string;
+  twitterCard?: string;
+  noPreload?: boolean;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown>;
+  lang?: Lang;
+  alternates?: AlternateLinks;
+  /** 'plain' — страница без видеофона и затемнения (404) */
+  background?: 'video' | 'plain';
+}
+
+const {
+  title,
+  description,
+  ogTitle,
+  ogDescription,
+  ogImage = 'https://roman-purtow.ru/images/preview.jpg',
+  ogImageWidth = 1200,
+  ogImageHeight = 630,
+  ogUrl = 'https://roman-purtow.ru/',
+  ogType = 'website',
+  canonical = 'https://roman-purtow.ru/',
+  twitterCard = 'summary_large_image',
+  noPreload = false,
+  noindex = false,
+  jsonLd,
+  lang = 'ru',
+  alternates,
+  background = 'video',
+} = Astro.props;
+
+const t = useTranslations(lang);
+const finalOgTitle = ogTitle || title;
+const finalOgDescription = ogDescription || description;
+const altLocale = lang === 'ru' ? 'en' : 'ru';
+---
+
+<!DOCTYPE html>
+<html lang={htmlLang[lang]}>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content={description}>
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'index, follow'}>
+    <meta name="author" content="Роман Пуртов">
+    <meta name="yandex-verification" content="baba7a3a035222ee">
+    <meta name="zen-verification" content="1VfsUNzrT2kKSoOR3uOBbHlA9rlA0pG8FPICtKqMtotDTKR0rchMKpVBsJMXVnzN">
+    <meta name="p:domain_verify" content="2432aa039334ba49c34ecfd71d5b3c04">
+    <title>{title}</title>
+    <link rel="icon" href="/images/favicon.svg" type="image/svg+xml">
+    <link rel="icon" href="/images/favicon.png" type="image/png">
+    <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+    <meta name="theme-color" content="#222222">
+    <script is:inline>
+      // Резолвим тему до первого кадра: ручной выбор важнее системной настройки.
+      (function () {
+        var stored = null;
+        try { stored = localStorage.getItem('theme'); } catch (e) {}
+        var dark = stored === 'dark'
+          || (stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        var root = document.documentElement;
+        if (dark) root.classList.add('dark');
+        root.style.colorScheme = dark ? 'dark' : 'light';
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', dark ? '#0F0F0F' : '#222222');
+      })();
+    </script>
+    <link rel="canonical" href={canonical}>
+    {alternates && (
+      <>
+        <link rel="alternate" hreflang="ru" href={alternates.ru} />
+        <link rel="alternate" hreflang="en" href={alternates.en} />
+        <link rel="alternate" hreflang="x-default" href={alternates.xDefault} />
+      </>
+    )}
+
+    <meta property="og:title" content={finalOgTitle}>
+    <meta property="og:description" content={finalOgDescription}>
+    <meta property="og:image" content={ogImage}>
+    <meta property="og:image:width" content={String(ogImageWidth)}>
+    <meta property="og:image:height" content={String(ogImageHeight)}>
+    <meta property="og:image:alt" content={finalOgTitle}>
+    <meta property="og:url" content={ogUrl}>
+    <meta property="og:type" content={ogType}>
+    <meta property="og:site_name" content="Роман Пуртов">
+    <meta property="og:locale" content={ogLocale[lang]}>
+    <meta property="og:locale:alternate" content={ogLocale[altLocale]}>
+    <meta name="twitter:card" content={twitterCard}>
+    <meta name="twitter:title" content={finalOgTitle}>
+    <meta name="twitter:description" content={finalOgDescription}>
+    <meta name="twitter:image" content={ogImage}>
+    <meta name="twitter:image:alt" content={finalOgTitle}>
+
+    <!-- Preload LCP image (only on main page) -->
+    {!noPreload && <link rel="preload" as="image" href="/images/roman.webp" type="image/webp">}
+
+    <!-- Additional head content from child layouts -->
+    <slot name="head" />
+
+    <!-- Schema.org -->
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd || pageGraph(lang, canonical, title))} />
+</head>
+
+<body class="font-sans antialiased" data-background={background} data-copied-text={t('copy.tooltip')}>
+    <!-- Фоновое видео. Прятать его стилями нельзя: autoplay всё равно скачает
+         три мегабайта. Поэтому autoplay и постера в разметке нет: app.js
+         включает их только на десктопе, а на «плоских» страницах видео нет вовсе. -->
+    {background === 'video' && (
+      <video id="background-video" muted loop playsinline preload="none" data-poster="/images/bg.webp">
+          <source src="/videos/bg.mp4" type="video/mp4">
+      </video>
+    )}
+
+    <slot />
+
+    <!-- Lenis Smooth Scroll -->
+    <script is:inline src="/js/lenis.min.js" defer></script>
+
+    <!-- Main Application Script -->
+    <script is:inline src="/js/app.js" defer></script>
+</body>
+
+</html>
